@@ -59,9 +59,11 @@ static void pcap_zmq_send(void *publ, const void *data, size_t len, int flags)
 	memcpy(zmq_msg_data(&msg), data, len);
 	rc = zmq_msg_send(&msg, publ, flags);
 	if (rc == -1) {
-		/* is the zmq_msg now owned? leak??? */
+		/* zmq_msg_send() only transfers ownership of the message on
+		 * success; on failure we still own it and must close it. */
 		LOGP(DSERVER, LOGL_ERROR, "Failed to send data rc=%d errno=%d/%s\n",
 			rc, errno, strerror(errno));
+		zmq_msg_close(&msg);
 		return;
 	}
 }

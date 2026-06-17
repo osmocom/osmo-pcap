@@ -139,11 +139,15 @@ static void tls_log_func(int level, const char *str)
 
 static int verify_cert_cb(gnutls_session_t session)
 {
+	const struct osmo_tls_session *sess;
 	const char *hostname;
 	unsigned int status;
 	int ret;
 
-	hostname = gnutls_session_get_ptr(session);
+	/* The session ptr is the osmo_tls_session (see gnutls_session_set_ptr());
+	 * the expected hostname is stored inside it. */
+	sess = gnutls_session_get_ptr(session);
+	hostname = sess ? sess->tls_hostname : NULL;
 	ret = gnutls_certificate_verify_peers3(session,
 				hostname, &status);
 	if (ret != 0)
@@ -448,7 +452,6 @@ bool osmo_tls_init_client_session(struct osmo_pcap_client_conn *client)
 {
 	struct osmo_tls_session *sess = &client->tls_session;
 	struct osmo_wqueue *wq = &client->wqueue;
-	unsigned int status;
 	int rc;
 
 	gnutls_global_set_log_level(client->tls_log_level);
@@ -518,14 +521,19 @@ bool osmo_tls_init_client_session(struct osmo_pcap_client_conn *client)
 	gnutls_certificate_set_retrieve_function2(sess->cert_cred, cert_callback);
 
 	/* set the hostname if we have one */
-	if (client->tls_hostname)
+	if (client->tls_hostname) {
 		gnutls_server_name_set(sess->session, GNUTLS_NAME_DNS,
 				client->tls_hostname, strlen(client->tls_hostname));
+		/* Remember it so verify_cert_cb() can match it against the peer
+		 * certificate during the handshake. */
+		sess->tls_hostname = talloc_strdup(client, client->tls_hostname);
+	}
 
 	/* do the verification */
 	if (client->tls_verify) {
+		/* The actual verification happens during the handshake via the
+		 * registered callback; there are no peer certificates yet here. */
 		gnutls_certificate_set_verify_function(sess->cert_cred, verify_cert_cb);
-		gnutls_certificate_verify_peers3(sess->session, client->tls_hostname, &status);
 	} else
 		LOGP(DTLS, LOGL_NOTICE, "Not going to validate certs as configured\n");
 
@@ -544,6 +552,9 @@ void osmo_tls_release(struct osmo_tls_session *session)
 		return;
 
 	gnutls_deinit(session->session);
+
+	talloc_free((void *)session->tls_hostname);
+	session->tls_hostname = NULL;
 
 	release_keys(session);
 

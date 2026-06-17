@@ -38,6 +38,9 @@ struct osmo_tls_session {
 	bool need_resend;
 	gnutls_session_t session;
 
+	/* expected peer hostname for certificate verification (may be NULL) */
+	const char *tls_hostname;
+
 	/* any credentials */
 	bool anon_alloc;
 	gnutls_anon_client_credentials_t anon_cred;

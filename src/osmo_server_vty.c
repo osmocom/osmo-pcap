@@ -331,7 +331,9 @@ DEFUN(cfg_server_rotate_localtime,
       "Rotate every Second\n"
       "Rotate every Minute\n"
       "Rotate every Hour\n"
-      "Rotate every Day\n")
+      "Rotate every Day\n"
+      "Rotate every Month\n"
+      "Rotate every Year\n")
 {
 	return apply_rotate_localtime(vty, get_string_value(time_interval_names, argv[0]), 1);
 }
@@ -344,8 +346,10 @@ DEFUN(cfg_server_rotate_localtime_mod_n,
       "Rotate every Minute\n"
       "Rotate every Hour\n"
       "Rotate every Day\n"
-      "Rotate every Nth second/minute/hour/day/month/year"
-      "Nth second/minute/hour/day/month/year")
+      "Rotate every Month\n"
+      "Rotate every Year\n"
+      "Rotate every Nth second/minute/hour/day/month/year\n"
+      "Nth second/minute/hour/day/month/year\n")
 {
 	unsigned long long modulus = strtoull(argv[1], NULL, 10);
 	return apply_rotate_localtime(vty, get_string_value(time_interval_names, argv[0]), modulus);

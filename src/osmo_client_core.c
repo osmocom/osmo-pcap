@@ -204,6 +204,7 @@ static uint64_t get_psbl_wrapped_ctr(u_int old_val, u_int new_val)
 	*/
 	if (old_val > new_val) {
 		ret = P_CAP_UINT_MAX() - old_val;
+		ret += 1; /* the wrap from UINT_MAX through zero is one increment */
 		ret += new_val;
 		return ret;
 	}

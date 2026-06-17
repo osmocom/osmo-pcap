@@ -108,6 +108,7 @@ static int can_forward_packet(
 {
 	int ll_type;
 	int offset;
+	size_t ip_hdr_len;
 	struct ip *ip_hdr;
 	const u_char *ip_data;
 	const u_char *udp_data;
@@ -145,9 +146,19 @@ static int can_forward_packet(
 	if (ip_hdr->ip_p != 17)
 		return 1;
 
-	udp_data = ip_data + IP_LEN;
+	/* Honour the actual IPv4 header length (ip_hl), which may be larger
+	 * than IP_LEN when IP options are present. */
+	ip_hdr_len = ip_hdr->ip_hl * 4;
+	if (ip_hdr_len < IP_LEN)
+		return 1; /* malformed IPv4 header */
+
+	/* Re-check that the (possibly larger) headers fit within the capture */
+	if (offset + ip_hdr_len + UDP_LEN + NS_LEN > hdr->caplen)
+		return 1;
+
+	udp_data = ip_data + ip_hdr_len;
 	payload_data = udp_data + UDP_LEN;
-	payload_len = hdr->caplen - offset - IP_LEN - UDP_LEN;
+	payload_len = hdr->caplen - offset - ip_hdr_len - UDP_LEN;
 
 	return check_gprs(payload_data, payload_len);
 }

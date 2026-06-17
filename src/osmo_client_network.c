@@ -207,7 +207,7 @@ static struct msgb *osmo_client_conn_prepare_msg_data_pcapng(struct osmo_pcap_cl
 	int rc;
 
 	epb_pars = (struct osmo_pcapng_file_epb_pars){
-		.timestamp_usec = (pkthdr->ts.tv_sec * 1000 * 1000) + pkthdr->ts.tv_usec,
+		.timestamp_usec = ((uint64_t)pkthdr->ts.tv_sec * 1000 * 1000) + pkthdr->ts.tv_usec,
 		.interface_id = ph->idx,
 		.captured_data = data,
 		.captured_len = pkthdr->caplen,

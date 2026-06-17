@@ -264,7 +264,11 @@ int osmo_tls_client_bfd_cb(struct osmo_fd *fd, unsigned what)
 
 	if (what & OSMO_FD_READ) {
 		int rc = tls_read(sess);
-		if (rc <= 0) {
+		/* A non-blocking read may legitimately return GNUTLS_E_AGAIN or
+		 * GNUTLS_E_INTERRUPTED; these are not errors, just retry later. */
+		if (rc == GNUTLS_E_INTERRUPTED || rc == GNUTLS_E_AGAIN) {
+			/* nothing to do, wait for the next read event */
+		} else if (rc <= 0) {
 			sess->error(sess);
 			return rc;
 		}

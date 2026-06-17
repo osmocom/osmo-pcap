@@ -46,6 +46,12 @@ server
 <3> TCP port number to which to bind/listen
 <4> maximum pcap snapshot length (per packet, in bytes; default: 9000)
 
+The `max-snaplen` value acts as an upper bound (ceiling) for all connected
+clients: a client is accepted as long as its own configured `snaplen` does not
+exceed the server's `max-snaplen`. It is therefore perfectly fine to configure a
+larger `max-snaplen` on the server than the `snaplen` used by some clients; each
+client's trace is recorded using that client's own snaplen.
+
 The received packets are stored to a pcap file below the `base-path` using a filename
 encoding both the client name and the date/time at time of file creation.
 

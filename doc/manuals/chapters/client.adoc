@@ -49,6 +49,7 @@ client
  pcap device eth2 <3>
  pcap filter udp port 23000 <4>
  pcap detect-loop 1 <5>
+ pcap snaplen 9000 <6>
 ----
 <1> Prepare records in pcapng format.
 <2> The network device from which to obtain a capture.
@@ -57,6 +58,13 @@ client
 <5> Instruct osmo-pcap-client to automatically add a filter that prevents
     capturing the traffic between osmo-pcap-client and osmo-pcap-server,
     which would create a loop.
+<6> Maximum number of bytes captured per packet (snapshot length).
+
+Packets longer than the configured `snaplen` are captured truncated, and
+osmo-pcap-client logs an error for each such packet. Note that kernel receive
+offloading (GRO/LRO) can hand libpcap coalesced "super-frames" much larger
+than the link MTU; either raise `snaplen` accordingly or disable offloading on
+the captured interface (e.g. `ethtool -K <iface> gro off lro off`).
 
 Adding or removing new recording network devices during operation is not really
 supported, and a restart of osmo-pcap-client is expected for the new

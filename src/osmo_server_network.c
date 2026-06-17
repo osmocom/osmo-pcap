@@ -449,7 +449,14 @@ int conn_read_cb(struct osmo_stream_srv *srv, int res, struct msgb *msg)
 		return 0;
 	}
 
-	OSMO_ASSERT(msgb_length(msg) >= sizeof(*data));
+	if (OSMO_UNLIKELY(msgb_length(msg) < sizeof(*data))) {
+		/* Should not happen: conn_segmentation_cb2() only hands us complete
+		 * frames. Close the conn gracefully instead of aborting the server. */
+		LOGP(DSERVER, LOGL_ERROR, "Read short message from conn: %u < %zu\n",
+		     msgb_length(msg), sizeof(*data));
+		osmo_pcap_conn_close(conn);
+		return 0;
+	}
 
 	msg->l1h = msgb_data(msg);
 	data = (struct osmo_pcap_data *)msg->l1h;

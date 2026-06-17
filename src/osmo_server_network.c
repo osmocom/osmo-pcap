@@ -166,7 +166,10 @@ static int rx_link_hdr(struct osmo_pcap_conn *conn, struct msgb *msg)
 	if ((rc = validate_link_hdr(conn, data)) < 0)
 		return rc;
 
-	if (conn->store && !conn->wrf) {
+	if (!conn->store) {
+		/* Not storing to a file: no link header to track or compare. */
+		msgb_free(msg);
+	} else if (!conn->wrf) {
 		/* First received link hdr in conn */
 		update_conn_file_hdr_msg(conn, msg);
 	} else if (msgb_l2len(conn->file_hdr_msg) != msgb_l2len(msg) ||

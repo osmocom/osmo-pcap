@@ -173,6 +173,9 @@ static int rx_link_hdr(struct osmo_pcap_conn *conn, struct msgb *msg)
 		   memcmp(msgb_l2(conn->file_hdr_msg), msgb_l2(msg), msgb_l2len(msg)) != 0) {
 		/* Client changed the link hdr in conn */
 		update_conn_file_hdr_msg(conn, msg);
+	} else {
+		/* Identical link hdr already stored, nothing to do but free msg */
+		msgb_free(msg);
 	}
 
 	return 1;

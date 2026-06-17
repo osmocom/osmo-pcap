@@ -74,7 +74,8 @@ static void write_client_conn_data(
 {
 	if (conn->tls_on) {
 		vty_out(vty, "%s enable tls%s", indent, VTY_NEWLINE);
-		vty_out(vty, "%s tls hostname %s%s", indent, conn->tls_hostname, VTY_NEWLINE);
+		if (conn->tls_hostname)
+			vty_out(vty, "%s tls hostname %s%s", indent, conn->tls_hostname, VTY_NEWLINE);
 		vty_out(vty, "%s %stls verify-cert%s", indent,
 				conn->tls_verify ? "" : "no ", VTY_NEWLINE);
 		if (conn->tls_capath)

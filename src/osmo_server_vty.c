@@ -289,7 +289,7 @@ DEFUN(cfg_server_no_rotate_localtime,
 static int apply_rotate_localtime(struct vty *vty, enum time_interval intv, unsigned int modulus)
 {
 	unsigned int max_mod = 0;
-	switch (pcap_server->rotate_localtime.intv) {
+	switch (intv) {
 	case TIME_INTERVAL_SEC:
 		max_mod = 60;
 		break;

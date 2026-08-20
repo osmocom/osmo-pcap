@@ -1,3 +1,26 @@
+osmo-pcap (0.8.1) unstable; urgency=medium
+
+  [ Pau Espin Pedrol ]
+  * server: Clarify reason of rolling pcap due to max-file-size vty config
+  * server: wr_file: Request up to 8 iofd write buffers if available
+
+  [ Vadim Yanitskiy ]
+  * server: vty: fix docs for cfg_server_rotate_localtime[_mod_n]
+  * doc: clarify 'pcap snaplen' / 'max-snaplen'
+  * client: fix off-by-one in wrapped pcap stats counter
+  * client: vty: do not print NULL tls hostname
+  * server: do not abort process on short conn message
+  * client: Fix 32-bit overflow when computing pcapng EPB timestamp
+  * server: fix zmq message leak on send failure
+  * server: fix msgb leak on duplicate link header
+  * client: honor IPv4 header length in GPRS filter
+  * tls: do not treat GNUTLS_E_AGAIN/INTERRUPTED as fatal on read
+  * server: vty: validate rotate-localtime modulus against the new interval
+  * server: fix NULL deref of file_hdr_msg when store is disabled
+  * tls: fix broken certificate hostname verification
+
+ -- Pau Espin Pedrol <pespin@sysmocom.de>  Thu, 20 Aug 2026 11:08:39 +0200
+
 osmo-pcap (0.8.0) unstable; urgency=medium
 
   * server: vty: Fix writing config max-snaplen param

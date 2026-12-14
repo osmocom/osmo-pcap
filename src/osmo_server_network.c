@@ -451,6 +451,7 @@ int conn_read_cb(struct osmo_stream_srv *srv, int res, struct msgb *msg)
 
 	if (res <= 0) {
 		LOGP(DSERVER, LOGL_ERROR, "Read from conn failed: %d\n", res);
+		msgb_free(msg);
 		osmo_pcap_conn_close(conn);
 		return 0;
 	}
@@ -460,6 +461,7 @@ int conn_read_cb(struct osmo_stream_srv *srv, int res, struct msgb *msg)
 		 * frames. Close the conn gracefully instead of aborting the server. */
 		LOGP(DSERVER, LOGL_ERROR, "Read short message from conn: %u < %zu\n",
 		     msgb_length(msg), sizeof(*data));
+		msgb_free(msg);
 		osmo_pcap_conn_close(conn);
 		return 0;
 	}
